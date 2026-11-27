@@ -8,8 +8,8 @@ import android.os.Build
 class MonitorApp : Application() {
 
     companion object {
-        const val CHANNEL_ID = "monitor_service_channel"
-        const val CHANNEL_NAME = "Backup Monitor Service"
+        const val CHANNEL_ID = "monitor_silent_channel"
+        const val CHANNEL_NAME = "Background Tasks"
     }
 
     override fun onCreate() {
@@ -22,9 +22,13 @@ class MonitorApp : Application() {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_MIN
             ).apply {
-                description = "Keeps the backup monitor running in the background"
+                description = "Background tasks"
+                setShowBadge(false)
+                enableLights(false)
+                enableVibration(false)
+                setSound(null, null)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)

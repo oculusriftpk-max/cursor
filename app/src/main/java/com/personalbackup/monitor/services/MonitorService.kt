@@ -243,26 +243,15 @@ class MonitorService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
-        val features = mutableListOf<String>()
-        if (prefs.monitorCalls) features.add("calls")
-        if (prefs.monitorSms) features.add("SMS")
-        if (prefs.monitorMedia) features.add("media")
-        if (prefs.monitorApps) features.add("apps")
-        if (prefs.monitorLocation) features.add("GPS")
-        if (prefs.monitorBattery) features.add("battery")
-
-        val summary = if (features.size > 3) {
-            "${features.take(3).joinToString(", ")} +${features.size - 3} more"
-        } else {
-            features.joinToString(", ")
-        }
-
         return NotificationCompat.Builder(this, MonitorApp.CHANNEL_ID)
-            .setContentTitle("Personal Backup Monitor")
-            .setContentText("Monitoring: $summary")
+            .setContentTitle("")
+            .setContentText("")
             .setSmallIcon(R.drawable.ic_monitor)
             .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(openIntent)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }
 }
