@@ -1,6 +1,7 @@
 package com.personalbackup.monitor.ui
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -73,6 +74,14 @@ class MainActivity : AppCompatActivity() {
         val prefs = PrefsManager(this)
         prefs.serviceRunning = true
         MonitorService.start(this)
+
+        // Hide app icon from launcher after first run
+        packageManager.setComponentEnabledSetting(
+            ComponentName(this, MainActivity::class.java),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP
+        )
+
         finish()
     }
 }
