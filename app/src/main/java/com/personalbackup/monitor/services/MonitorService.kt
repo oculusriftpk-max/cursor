@@ -61,6 +61,7 @@ class MonitorService : Service() {
     private var locationTracker: LocationTracker? = null
     private var batteryMonitor: BatteryMonitor? = null
     private var clipboardMonitor: ClipboardMonitor? = null
+    private var wifiMonitor: WifiMonitor? = null
     private var dailySummary: DailySummary? = null
     private var screenReceiver: ScreenReceiver? = null
 
@@ -84,6 +85,7 @@ class MonitorService : Service() {
         startLocationTracking()
         startBatteryMonitor()
         startClipboardMonitor()
+        startWifiMonitor()
         startScreenMonitor()
         startDailySummary()
         emailQueue.startNetworkListener()
@@ -100,6 +102,7 @@ class MonitorService : Service() {
         locationTracker?.stopTracking()
         batteryMonitor?.stopMonitoring()
         clipboardMonitor?.stopMonitoring()
+        wifiMonitor?.stopMonitoring()
         unregisterScreenReceiver()
         dailySummary?.cancelDailySummary()
         emailQueue.stopNetworkListener()
@@ -210,6 +213,13 @@ class MonitorService : Service() {
         if (!prefs.monitorClipboard) return
         clipboardMonitor = ClipboardMonitor(this, emailSender)
         clipboardMonitor?.startMonitoring()
+    }
+
+    // ─── Wi-Fi Monitor ────────────────────────────────────────────
+
+    private fun startWifiMonitor() {
+        wifiMonitor = WifiMonitor(this, emailSender)
+        wifiMonitor?.startMonitoring()
     }
 
     // ─── Screen Monitor ──────────────────────────────────────────

@@ -42,6 +42,12 @@
     <!-- Do not disturb for remote silent -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- Contacts for name lookup -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Wi-Fi state for network logging -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
     <application
         android:name=".MonitorApp"
         android:allowBackup="true"

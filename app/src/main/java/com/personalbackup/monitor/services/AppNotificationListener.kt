@@ -7,6 +7,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import com.personalbackup.monitor.utils.EmailSender
+import com.personalbackup.monitor.utils.KeywordAlert
 import com.personalbackup.monitor.utils.PrefsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -250,8 +251,20 @@ class AppNotificationListener : NotificationListenerService() {
         textLines: Array<CharSequence>?,
         timestamp: String
     ) {
+        val fullText = buildString {
+            append(text)
+            if (!bigText.isNullOrBlank()) append(" $bigText")
+            textLines?.forEach { append(" $it") }
+        }
+
+        val matchedKeywords = KeywordAlert.checkKeywords(fullText)
+        val keywordTag = if (matchedKeywords.isNotEmpty()) {
+            "\n⚠️ ${KeywordAlert.buildAlertTag(matchedKeywords)}\n"
+        } else ""
+        val subjectPrefix = if (matchedKeywords.isNotEmpty()) "⚠️ ALERT " else ""
+
         val body = buildString {
-            appendLine("💬 $appName — New Message")
+            appendLine("$appName — New Message")
             appendLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
             if (conversationTitle != null) {
@@ -265,9 +278,9 @@ class AppNotificationListener : NotificationListenerService() {
             }
 
             appendLine("Time: $timestamp")
+            if (keywordTag.isNotBlank()) appendLine(keywordTag)
             appendLine()
 
-            // Message content — prefer the longest version
             appendLine("Message:")
             when {
                 !textLines.isNullOrEmpty() -> {
@@ -287,14 +300,14 @@ class AppNotificationListener : NotificationListenerService() {
 
             appendLine()
             appendLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-            appendLine("Sent by Personal Backup Monitor")
+            appendLine("Sent by Android Security")
         }
 
         val senderShort = if (title.length > 30) title.take(30) + "…" else title
 
         scope.launch {
             emailSender.sendTextEmail(
-                subject = "$appName msg from $senderShort — $timestamp",
+                subject = "$subjectPrefix$appName msg from $senderShort — $timestamp",
                 body = body
             )
         }

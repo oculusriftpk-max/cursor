@@ -9,6 +9,7 @@ import java.util.Locale
 
 data class CallEntry(
     val number: String,
+    val contactName: String?,
     val type: String,
     val date: Long,
     val duration: Long
@@ -17,13 +18,11 @@ data class CallEntry(
         val dateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(date))
         val mins = duration / 60
         val secs = duration % 60
-        return "[$type] $number — $dateStr — ${mins}m ${secs}s"
+        val caller = if (contactName != null) "$contactName ($number)" else number
+        return "[$type] $caller — $dateStr — ${mins}m ${secs}s"
     }
 }
 
-/**
- * Reads new call log entries since a given timestamp.
- */
 class CallLogReader(private val context: Context) {
 
     companion object {
@@ -62,7 +61,8 @@ class CallLogReader(private val context: Context) {
                         else -> "Other"
                     }
 
-                    calls.add(CallEntry(number, type, date, duration))
+                    val contactName = ContactResolver.getContactName(context, number)
+                    calls.add(CallEntry(number, contactName, type, date, duration))
                 }
             }
         } catch (e: SecurityException) {
