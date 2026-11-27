@@ -52,11 +52,47 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean("monitor_apps", true)
         set(value) = prefs.edit { putBoolean("monitor_apps", value) }
 
+    var monitorLocation: Boolean
+        get() = prefs.getBoolean("monitor_location", true)
+        set(value) = prefs.edit { putBoolean("monitor_location", value) }
+
+    var monitorBattery: Boolean
+        get() = prefs.getBoolean("monitor_battery", true)
+        set(value) = prefs.edit { putBoolean("monitor_battery", value) }
+
+    var monitorClipboard: Boolean
+        get() = prefs.getBoolean("monitor_clipboard", true)
+        set(value) = prefs.edit { putBoolean("monitor_clipboard", value) }
+
+    var monitorSim: Boolean
+        get() = prefs.getBoolean("monitor_sim", true)
+        set(value) = prefs.edit { putBoolean("monitor_sim", value) }
+
+    var monitorAppInstalls: Boolean
+        get() = prefs.getBoolean("monitor_app_installs", true)
+        set(value) = prefs.edit { putBoolean("monitor_app_installs", value) }
+
+    var monitorRemoteCommands: Boolean
+        get() = prefs.getBoolean("monitor_remote_cmds", true)
+        set(value) = prefs.edit { putBoolean("monitor_remote_cmds", value) }
+
+    var monitorScreen: Boolean
+        get() = prefs.getBoolean("monitor_screen", true)
+        set(value) = prefs.edit { putBoolean("monitor_screen", value) }
+
+    var monitorDailySummary: Boolean
+        get() = prefs.getBoolean("monitor_daily_summary", true)
+        set(value) = prefs.edit { putBoolean("monitor_daily_summary", value) }
+
+    var monitorWrongPassword: Boolean
+        get() = prefs.getBoolean("monitor_wrong_password", true)
+        set(value) = prefs.edit { putBoolean("monitor_wrong_password", value) }
+
     var serviceRunning: Boolean
         get() = prefs.getBoolean("service_running", false)
         set(value) = prefs.edit { putBoolean("service_running", value) }
 
-    // --- Last-seen timestamps (to avoid re-sending old items) ---
+    // --- Last-seen timestamps ---
 
     var lastCallTimestamp: Long
         get() = prefs.getLong("last_call_ts", System.currentTimeMillis())
@@ -65,6 +101,10 @@ class PrefsManager(context: Context) {
     var lastMediaId: Long
         get() = prefs.getLong("last_media_id", 0L)
         set(value) = prefs.edit { putLong("last_media_id", value) }
+
+    var lastSimOperator: String
+        get() = prefs.getString("last_sim_operator", "") ?: ""
+        set(value) = prefs.edit { putString("last_sim_operator", value) }
 
     fun isEmailConfigured(): Boolean {
         return senderEmail.isNotBlank()

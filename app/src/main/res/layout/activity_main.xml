@@ -52,7 +52,7 @@
             android:gravity="center"
             android:paddingBottom="16dp" />
 
-        <!-- Email Settings Card -->
+        <!-- ═══════ Email Settings ═══════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -61,134 +61,41 @@
             android:padding="16dp"
             android:layout_marginBottom="12dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="📧 Email Settings"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:paddingBottom="12dp" />
+            <TextView style="@style/CardTitle" android:text="📧 Email Settings" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Sender Email (Gmail)"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
+            <TextView style="@style/FieldLabel" android:text="Sender Email (Gmail)" />
+            <EditText android:id="@+id/etSenderEmail" style="@style/InputField"
+                android:inputType="textEmailAddress" android:hint="yourname@gmail.com" />
 
-            <EditText
-                android:id="@+id/etSenderEmail"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:inputType="textEmailAddress"
-                android:hint="yourname@gmail.com"
-                android:textSize="14sp"
-                android:background="@drawable/input_bg"
-                android:padding="10dp"
-                android:layout_marginBottom="8dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint" />
+            <TextView style="@style/FieldLabel" android:text="App Password (not your Gmail password)" />
+            <EditText android:id="@+id/etSenderPassword" style="@style/InputField"
+                android:inputType="textPassword" android:hint="xxxx xxxx xxxx xxxx" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="App Password (not your Gmail password)"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
-
-            <EditText
-                android:id="@+id/etSenderPassword"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:inputType="textPassword"
-                android:hint="xxxx xxxx xxxx xxxx"
-                android:textSize="14sp"
-                android:background="@drawable/input_bg"
-                android:padding="10dp"
-                android:layout_marginBottom="8dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Send Alerts To"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
-
-            <EditText
-                android:id="@+id/etRecipientEmail"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:inputType="textEmailAddress"
-                android:hint="alerts@example.com"
-                android:textSize="14sp"
-                android:background="@drawable/input_bg"
-                android:padding="10dp"
-                android:layout_marginBottom="8dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint" />
+            <TextView style="@style/FieldLabel" android:text="Send Alerts To" />
+            <EditText android:id="@+id/etRecipientEmail" style="@style/InputField"
+                android:inputType="textEmailAddress" android:hint="alerts@example.com" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:orientation="vertical"
-                    android:paddingEnd="8dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="SMTP Host"
-                        android:textSize="12sp"
-                        android:textColor="@color/text_secondary" />
-
-                    <EditText
-                        android:id="@+id/etSmtpHost"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:inputType="textUri"
-                        android:text="smtp.gmail.com"
-                        android:textSize="14sp"
-                        android:background="@drawable/input_bg"
-                        android:padding="10dp"
-                        android:textColor="@color/text_primary" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="2" android:orientation="vertical" android:paddingEnd="8dp">
+                    <TextView style="@style/FieldLabel" android:text="SMTP Host" />
+                    <EditText android:id="@+id/etSmtpHost" style="@style/InputField"
+                        android:inputType="textUri" android:text="smtp.gmail.com" />
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Port"
-                        android:textSize="12sp"
-                        android:textColor="@color/text_secondary" />
-
-                    <EditText
-                        android:id="@+id/etSmtpPort"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:inputType="number"
-                        android:text="587"
-                        android:textSize="14sp"
-                        android:background="@drawable/input_bg"
-                        android:padding="10dp"
-                        android:textColor="@color/text_primary" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/FieldLabel" android:text="Port" />
+                    <EditText android:id="@+id/etSmtpPort" style="@style/InputField"
+                        android:inputType="number" android:text="587" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Monitor Toggles Card -->
+        <!-- ═══════ Basic Monitoring ═══════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -197,181 +104,179 @@
             android:padding="16dp"
             android:layout_marginBottom="12dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="⚙️ What to Monitor"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:paddingBottom="12dp" />
+            <TextView style="@style/CardTitle" android:text="⚙️ Basic Monitoring" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="📞 Phone Calls (log only, no audio)"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary" />
-
-                <Switch
-                    android:id="@+id/switchCalls"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true" />
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📞 Phone Calls (log, no audio)" />
+                <Switch android:id="@+id/switchCalls" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="💬 SMS Messages"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary" />
-
-                <Switch
-                    android:id="@+id/switchSms"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true" />
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="💬 SMS Messages" />
+                <Switch android:id="@+id/switchSms" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="📷 Photos &amp; Videos"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary" />
-
-                <Switch
-                    android:id="@+id/switchMedia"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true" />
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📷 Photos &amp; Videos" />
+                <Switch android:id="@+id/switchMedia" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
             </LinearLayout>
 
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#E0E0E0"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingBottom="4dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="📱 App Messages &amp; Calls"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary" />
-
-                <Switch
-                    android:id="@+id/switchApps"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true" />
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📋 Clipboard (copied text)" />
+                <Switch android:id="@+id/switchClipboard" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
             </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="WhatsApp, Messenger, Instagram, Telegram, Signal, Discord, Viber, Snapchat, Teams, Slack, TikTok, WeChat, Skype, LINE, Zoom, and more"
-                android:textSize="11sp"
-                android:textColor="@color/text_secondary"
-                android:paddingBottom="8dp" />
-
-            <Button
-                android:id="@+id/btnNotifAccess"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:text="⚠️ Grant Notification Access"
-                android:textSize="13sp"
-                android:textAllCaps="false"
-                android:background="@drawable/btn_notif_access"
-                android:textColor="#FFFFFF"
-                android:layout_marginBottom="4dp" />
-
-            <TextView
-                android:id="@+id/tvMonitoredApps"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Monitored apps: loading..."
-                android:textSize="10sp"
-                android:textColor="@color/text_hint"
-                android:maxLines="3"
-                android:ellipsize="end" />
-
         </LinearLayout>
 
-        <!-- Action Buttons -->
-        <Button
-            android:id="@+id/btnSave"
+        <!-- ═══════ App Messages ═══════ -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView style="@style/CardTitle" android:text="📱 App Messages &amp; Calls" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="WhatsApp, Messenger, Instagram, Telegram, Signal, Discord, Viber, Snapchat, Teams, Slack, TikTok, and 20+ more"
+                android:textSize="11sp" android:textColor="@color/text_secondary" android:paddingBottom="8dp" />
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📱 App Messages &amp; Calls" />
+                <Switch android:id="@+id/switchApps" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <Button android:id="@+id/btnNotifAccess"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:text="⚠️ Grant Notification Access"
+                android:textSize="13sp" android:textAllCaps="false"
+                android:background="@drawable/btn_notif_access" android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- ═══════ Security &amp; Tracking ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView style="@style/CardTitle" android:text="🔒 Security &amp; Tracking" />
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📍 GPS Location (every 15 min)" />
+                <Switch android:id="@+id/switchLocation" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="🔋 Battery Alerts" />
+                <Switch android:id="@+id/switchBattery" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📶 SIM Card Change Alert" />
+                <Switch android:id="@+id/switchSim" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📥 App Install / Uninstall" />
+                <Switch android:id="@+id/switchAppInstalls" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="🔓 Screen Lock / Unlock Log" />
+                <Switch android:id="@+id/switchScreen" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="🔐 Wrong Password Alert" />
+                <Switch android:id="@+id/switchWrongPassword" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <Button android:id="@+id/btnDeviceAdmin"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:text="🔐 Enable Device Admin (for wrong password)"
+                android:textSize="12sp" android:textAllCaps="false"
+                android:background="@drawable/btn_notif_access" android:textColor="#FFFFFF"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <!-- ═══════ Remote &amp; Summary ═══════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView style="@style/CardTitle" android:text="🔇 Remote Commands &amp; Summary" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="SMS commands: #LOCATE  #RING  #INFO  #SILENT"
+                android:textSize="11sp" android:textColor="@color/text_secondary" android:paddingBottom="8dp"
+                android:fontFamily="monospace" />
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="🔇 Remote SMS Commands" />
+                <Switch android:id="@+id/switchRemoteCmd" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ToggleRow">
+                <TextView style="@style/ToggleLabel" android:text="📊 Daily Summary (11 PM)" />
+                <Switch android:id="@+id/switchDailySummary" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:checked="true" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ═══════ Action Buttons ═══════ -->
+        <Button android:id="@+id/btnCapture"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            android:text="📸 Capture &amp; Send Photo"
+            android:textSize="14sp" android:background="@drawable/btn_notif_access"
+            android:textColor="#FFFFFF" android:layout_marginBottom="8dp" />
+
+        <Button android:id="@+id/btnSave"
+            android:layout_width="match_parent" android:layout_height="48dp"
             android:text="💾 Save Settings"
-            android:textSize="14sp"
-            android:background="@drawable/btn_secondary"
-            android:textColor="@color/text_primary"
-            android:layout_marginBottom="8dp" />
+            android:textSize="14sp" android:background="@drawable/btn_secondary"
+            android:textColor="@color/text_primary" android:layout_marginBottom="8dp" />
 
-        <Button
-            android:id="@+id/btnTestEmail"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
+        <Button android:id="@+id/btnTestEmail"
+            android:layout_width="match_parent" android:layout_height="48dp"
             android:text="📨 Send Test Email"
-            android:textSize="14sp"
-            android:background="@drawable/btn_secondary"
-            android:textColor="@color/text_primary"
-            android:layout_marginBottom="12dp" />
+            android:textSize="14sp" android:background="@drawable/btn_secondary"
+            android:textColor="@color/text_primary" android:layout_marginBottom="12dp" />
 
-        <Button
-            android:id="@+id/btnStartStop"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+        <Button android:id="@+id/btnStartStop"
+            android:layout_width="match_parent" android:layout_height="56dp"
             android:text="▶ Start Monitoring"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:background="@drawable/btn_primary"
-            android:textColor="@android:color/white"
+            android:textSize="16sp" android:textStyle="bold"
+            android:background="@drawable/btn_primary" android:textColor="@android:color/white"
             android:layout_marginBottom="16dp" />
 
         <!-- Info -->
+        <TextView android:id="@+id/tvMonitoredApps"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textColor="@color/text_hint" android:paddingBottom="8dp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ℹ️ This app monitors YOUR phone only.\n\n• Gmail users: use an App Password (Google Account → Security → App Passwords)\n• Call audio recording is NOT possible on modern Android — only metadata\n• App messages (WhatsApp etc.) are captured via Notification Access — you see whatever the notification shows (sender + message preview)\n• WhatsApp/Facebook/Telegram voice/video call notifications are detected too\n• Large videos (>20 MB) are noted but not attached\n• Service restarts automatically after reboot"
-            android:textSize="12sp"
+            android:text="ℹ️ This app monitors YOUR phone only.\n\n• Gmail: use App Password (Google → Security → App Passwords)\n• Call audio recording NOT possible — metadata only\n• App messages via Notification Access\n• Location every 15 min when GPS is on\n• Remote: SMS #LOCATE #RING #INFO #SILENT to your phone\n• Daily summary at 11 PM\n• Wrong password alert after 3 fails (needs Device Admin)\n• Files >20 MB noted but not attached\n• Auto-restarts after reboot"
+            android:textSize="11sp"
             android:textColor="@color/text_secondary"
             android:lineSpacingExtra="2dp" />
 

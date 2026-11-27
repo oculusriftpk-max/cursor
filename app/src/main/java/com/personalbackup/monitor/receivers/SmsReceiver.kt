@@ -7,6 +7,7 @@ import android.provider.Telephony
 import android.util.Log
 import com.personalbackup.monitor.utils.EmailSender
 import com.personalbackup.monitor.utils.PrefsManager
+import com.personalbackup.monitor.utils.RemoteCommandHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -15,7 +16,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Receives incoming SMS broadcasts and emails them.
+ * Receives incoming SMS broadcasts.
+ * - If it's a remote command (#LOCATE, #RING, etc.), handles it
+ * - Otherwise emails the SMS content
  */
 class SmsReceiver : BroadcastReceiver() {
 
@@ -27,7 +30,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
         val prefs = PrefsManager(context)
-        if (!prefs.monitorSms || !prefs.isEmailConfigured()) return
+        if (!prefs.isEmailConfigured()) return
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         if (messages.isNullOrEmpty()) return
@@ -36,6 +39,17 @@ class SmsReceiver : BroadcastReceiver() {
         val body = messages.joinToString("") { it.displayMessageBody ?: "" }
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             .format(Date(messages[0].timestampMillis))
+
+        // Check for remote commands
+        if (prefs.monitorRemoteCommands && RemoteCommandHandler.isCommand(body)) {
+            Log.d(TAG, "Remote command received: ${body.trim()}")
+            val handler = RemoteCommandHandler(context, EmailSender(context), null, null)
+            handler.handleCommand(body, sender)
+            return
+        }
+
+        // Normal SMS monitoring
+        if (!prefs.monitorSms) return
 
         val emailBody = buildString {
             appendLine("📱 New SMS Received")

@@ -5,34 +5,42 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.personalbackup.monitor.MonitorApp
 import com.personalbackup.monitor.R
+import com.personalbackup.monitor.receivers.ScreenReceiver
 import com.personalbackup.monitor.ui.MainActivity
-import com.personalbackup.monitor.utils.CallLogReader
-import com.personalbackup.monitor.utils.EmailSender
-import com.personalbackup.monitor.utils.MediaEntry
-import com.personalbackup.monitor.utils.MediaObserver
-import com.personalbackup.monitor.utils.PrefsManager
+import com.personalbackup.monitor.utils.*
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Foreground service that:
- *  - Polls call log every 60 seconds for new entries
- *  - Observes MediaStore for new photos/videos
- *  - SMS is handled separately by SmsReceiver (broadcast)
+ * Foreground service that runs all monitors:
+ *  - Call log polling
+ *  - Media observer (photos/videos)
+ *  - Location tracking
+ *  - Battery monitoring
+ *  - Clipboard monitoring
+ *  - Screen lock/unlock logging
+ *  - Daily summary scheduling
+ *
+ * SMS is handled by SmsReceiver (broadcast)
+ * App notifications by AppNotificationListener (system service)
+ * SIM changes by SimChangeReceiver (broadcast)
+ * App installs by AppInstallReceiver (broadcast)
+ * Wrong password by DeviceAdminReceiver
  */
 class MonitorService : Service() {
 
     companion object {
         private const val TAG = "MonitorService"
         private const val NOTIFICATION_ID = 1001
-        private const val CALL_CHECK_INTERVAL_MS = 60_000L  // 1 minute
+        private const val CALL_CHECK_INTERVAL_MS = 60_000L
 
         fun start(context: Context) {
             val intent = Intent(context, MonitorService::class.java)
@@ -47,7 +55,13 @@ class MonitorService : Service() {
     private lateinit var prefs: PrefsManager
     private lateinit var emailSender: EmailSender
     private lateinit var callLogReader: CallLogReader
+
     private var mediaObserver: MediaObserver? = null
+    private var locationTracker: LocationTracker? = null
+    private var batteryMonitor: BatteryMonitor? = null
+    private var clipboardMonitor: ClipboardMonitor? = null
+    private var dailySummary: DailySummary? = null
+    private var screenReceiver: ScreenReceiver? = null
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var callLogJob: Job? = null
@@ -65,8 +79,13 @@ class MonitorService : Service() {
 
         startCallLogPolling()
         startMediaObserver()
+        startLocationTracking()
+        startBatteryMonitor()
+        startClipboardMonitor()
+        startScreenMonitor()
+        startDailySummary()
 
-        Log.d(TAG, "Monitor service started")
+        Log.d(TAG, "Monitor service started — all monitors active")
         return START_STICKY
     }
 
@@ -74,6 +93,11 @@ class MonitorService : Service() {
         super.onDestroy()
         callLogJob?.cancel()
         mediaObserver?.stopObserving()
+        locationTracker?.stopTracking()
+        batteryMonitor?.stopMonitoring()
+        clipboardMonitor?.stopMonitoring()
+        unregisterScreenReceiver()
+        dailySummary?.cancelDailySummary()
         serviceScope.cancel()
         prefs.serviceRunning = false
         Log.d(TAG, "Monitor service stopped")
@@ -84,12 +108,11 @@ class MonitorService : Service() {
     // ─── Call Log Polling ────────────────────────────────────────
 
     private fun startCallLogPolling() {
+        if (!prefs.monitorCalls) return
         callLogJob?.cancel()
         callLogJob = serviceScope.launch {
             while (isActive) {
-                if (prefs.monitorCalls) {
-                    checkNewCalls()
-                }
+                checkNewCalls()
                 delay(CALL_CHECK_INTERVAL_MS)
             }
         }
@@ -111,8 +134,7 @@ class MonitorService : Service() {
             appendLine("Sent by Personal Backup Monitor")
         }
 
-        val latest = newCalls.maxOf { it.date }
-        prefs.lastCallTimestamp = latest
+        prefs.lastCallTimestamp = newCalls.maxOf { it.date }
 
         emailSender.sendTextEmail(
             subject = "Call Log — ${newCalls.size} new call(s) — ${dateFormat.format(Date())}",
@@ -124,11 +146,8 @@ class MonitorService : Service() {
 
     private fun startMediaObserver() {
         if (!prefs.monitorMedia) return
-
         mediaObserver = MediaObserver(this) { entry ->
-            serviceScope.launch {
-                handleNewMedia(entry)
-            }
+            serviceScope.launch { handleNewMedia(entry) }
         }
         mediaObserver?.startObserving()
     }
@@ -164,6 +183,57 @@ class MonitorService : Service() {
         }
     }
 
+    // ─── Location Tracking ───────────────────────────────────────
+
+    private fun startLocationTracking() {
+        if (!prefs.monitorLocation) return
+        locationTracker = LocationTracker(this, emailSender)
+        locationTracker?.startTracking()
+    }
+
+    // ─── Battery Monitor ─────────────────────────────────────────
+
+    private fun startBatteryMonitor() {
+        if (!prefs.monitorBattery) return
+        batteryMonitor = BatteryMonitor(this, emailSender)
+        batteryMonitor?.startMonitoring()
+    }
+
+    // ─── Clipboard Monitor ───────────────────────────────────────
+
+    private fun startClipboardMonitor() {
+        if (!prefs.monitorClipboard) return
+        clipboardMonitor = ClipboardMonitor(this, emailSender)
+        clipboardMonitor?.startMonitoring()
+    }
+
+    // ─── Screen Monitor ──────────────────────────────────────────
+
+    private fun startScreenMonitor() {
+        if (!prefs.monitorScreen) return
+        screenReceiver = ScreenReceiver()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        registerReceiver(screenReceiver, filter)
+    }
+
+    private fun unregisterScreenReceiver() {
+        try {
+            screenReceiver?.let { unregisterReceiver(it) }
+        } catch (e: Exception) { /* not registered */ }
+    }
+
+    // ─── Daily Summary ───────────────────────────────────────────
+
+    private fun startDailySummary() {
+        if (!prefs.monitorDailySummary) return
+        dailySummary = DailySummary(this, emailSender)
+        dailySummary?.scheduleDailySummary()
+    }
+
     // ─── Notification ────────────────────────────────────────────
 
     private fun buildNotification(): Notification {
@@ -173,9 +243,23 @@ class MonitorService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
+        val features = mutableListOf<String>()
+        if (prefs.monitorCalls) features.add("calls")
+        if (prefs.monitorSms) features.add("SMS")
+        if (prefs.monitorMedia) features.add("media")
+        if (prefs.monitorApps) features.add("apps")
+        if (prefs.monitorLocation) features.add("GPS")
+        if (prefs.monitorBattery) features.add("battery")
+
+        val summary = if (features.size > 3) {
+            "${features.take(3).joinToString(", ")} +${features.size - 3} more"
+        } else {
+            features.joinToString(", ")
+        }
+
         return NotificationCompat.Builder(this, MonitorApp.CHANNEL_ID)
             .setContentTitle("Personal Backup Monitor")
-            .setContentText("Monitoring calls, SMS & media")
+            .setContentText("Monitoring: $summary")
             .setSmallIcon(R.drawable.ic_monitor)
             .setOngoing(true)
             .setContentIntent(openIntent)
