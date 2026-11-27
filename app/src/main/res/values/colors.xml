@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_primary">#F5F5F5</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="input_bg">#F0F0F0</color>
+    <color name="text_primary">#1A1A1A</color>
+    <color name="text_secondary">#666666</color>
+    <color name="text_hint">#999999</color>
+    <color name="accent">#2196F3</color>
+    <color name="accent_dark">#1976D2</color>
+    <color name="status_active">#4CAF50</color>
+    <color name="status_inactive">#FF5722</color>
+    <color name="btn_secondary_bg">#E0E0E0</color>
+</resources>
