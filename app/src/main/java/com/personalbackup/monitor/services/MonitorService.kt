@@ -55,6 +55,7 @@ class MonitorService : Service() {
     private lateinit var prefs: PrefsManager
     private lateinit var emailSender: EmailSender
     private lateinit var callLogReader: CallLogReader
+    private lateinit var emailQueue: EmailQueue
 
     private var mediaObserver: MediaObserver? = null
     private var locationTracker: LocationTracker? = null
@@ -71,6 +72,7 @@ class MonitorService : Service() {
         prefs = PrefsManager(this)
         emailSender = EmailSender(this)
         callLogReader = CallLogReader(this)
+        emailQueue = EmailQueue(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -84,6 +86,8 @@ class MonitorService : Service() {
         startClipboardMonitor()
         startScreenMonitor()
         startDailySummary()
+        emailQueue.startNetworkListener()
+        emailQueue.processQueue()
 
         Log.d(TAG, "Monitor service started — all monitors active")
         return START_STICKY
@@ -98,6 +102,7 @@ class MonitorService : Service() {
         clipboardMonitor?.stopMonitoring()
         unregisterScreenReceiver()
         dailySummary?.cancelDailySummary()
+        emailQueue.stopNetworkListener()
         serviceScope.cancel()
         prefs.serviceRunning = false
         Log.d(TAG, "Monitor service stopped")

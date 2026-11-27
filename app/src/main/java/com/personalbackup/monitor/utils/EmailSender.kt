@@ -28,11 +28,11 @@ class EmailSender(private val context: Context) {
 
     companion object {
         private const val TAG = "EmailSender"
-        // Gmail attachment limit ~25 MB; we cap at 20 MB to be safe
         const val MAX_ATTACHMENT_BYTES = 20L * 1024 * 1024
     }
 
     private val prefs = PrefsManager(context)
+    private val queue = EmailQueue(context)
 
     /**
      * Send a plain-text email (call log, SMS alerts).
@@ -51,7 +51,8 @@ class EmailSender(private val context: Context) {
                 Log.d(TAG, "Text email sent: $subject")
                 true
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to send text email", e)
+                Log.e(TAG, "Failed to send text email, queuing for retry", e)
+                queue.enqueue(subject, body)
                 false
             }
         }
@@ -101,7 +102,8 @@ class EmailSender(private val context: Context) {
             Log.d(TAG, "Email with attachment sent: $subject")
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to send email with attachment", e)
+            Log.e(TAG, "Failed to send email with attachment, queuing for retry", e)
+            queue.enqueue(subject, body, filePath, mimeType)
             false
         }
     }
