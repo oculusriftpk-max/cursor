@@ -62,8 +62,7 @@
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.Transparent">
+            android:theme="@style/Theme.PersonalBackup">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

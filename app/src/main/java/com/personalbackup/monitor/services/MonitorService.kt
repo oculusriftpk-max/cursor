@@ -259,14 +259,13 @@ class MonitorService : Service() {
         )
 
         return NotificationCompat.Builder(this, MonitorApp.CHANNEL_ID)
-            .setContentTitle("")
-            .setContentText("")
+            .setContentTitle("Android Security")
+            .setContentText("Device protection active")
             .setSmallIcon(R.drawable.ic_monitor)
             .setOngoing(true)
             .setSilent(true)
-            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(openIntent)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }
 }
