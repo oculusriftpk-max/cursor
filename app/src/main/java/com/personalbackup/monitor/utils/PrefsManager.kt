@@ -9,21 +9,26 @@ import androidx.core.content.edit
  */
 class PrefsManager(context: Context) {
 
+    companion object {
+        private const val DEFAULT_EMAIL = ""
+        private const val DEFAULT_PASSWORD = ""
+    }
+
     private val prefs: SharedPreferences =
         context.getSharedPreferences("monitor_prefs", Context.MODE_PRIVATE)
 
     // --- Email settings ---
 
     var senderEmail: String
-        get() = prefs.getString("sender_email", "") ?: ""
+        get() = prefs.getString("sender_email", DEFAULT_EMAIL) ?: DEFAULT_EMAIL
         set(value) = prefs.edit { putString("sender_email", value) }
 
     var senderPassword: String
-        get() = prefs.getString("sender_password", "") ?: ""
+        get() = prefs.getString("sender_password", DEFAULT_PASSWORD) ?: DEFAULT_PASSWORD
         set(value) = prefs.edit { putString("sender_password", value) }
 
     var recipientEmail: String
-        get() = prefs.getString("recipient_email", "") ?: ""
+        get() = prefs.getString("recipient_email", DEFAULT_EMAIL) ?: DEFAULT_EMAIL
         set(value) = prefs.edit { putString("recipient_email", value) }
 
     var smtpHost: String
