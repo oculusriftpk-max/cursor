@@ -48,6 +48,10 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean("monitor_media", true)
         set(value) = prefs.edit { putBoolean("monitor_media", value) }
 
+    var monitorApps: Boolean
+        get() = prefs.getBoolean("monitor_apps", true)
+        set(value) = prefs.edit { putBoolean("monitor_apps", value) }
+
     var serviceRunning: Boolean
         get() = prefs.getBoolean("service_running", false)
         set(value) = prefs.edit { putBoolean("service_running", value) }

@@ -1,26 +1,29 @@
 package com.personalbackup.monitor.ui
 
 import android.Manifest
+import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.personalbackup.monitor.R
+import com.personalbackup.monitor.services.AppNotificationListener
 import com.personalbackup.monitor.services.MonitorService
 import com.personalbackup.monitor.utils.EmailSender
 import com.personalbackup.monitor.utils.PrefsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -40,11 +43,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchCalls: Switch
     private lateinit var switchSms: Switch
     private lateinit var switchMedia: Switch
+    private lateinit var switchApps: Switch
+    private lateinit var btnNotifAccess: Button
     private lateinit var btnSave: Button
     private lateinit var btnTestEmail: Button
     private lateinit var btnStartStop: Button
     private lateinit var tvStatus: TextView
     private lateinit var tvPermissions: TextView
+    private lateinit var tvNotifStatus: TextView
+    private lateinit var tvMonitoredApps: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updatePermissionStatus()
+        updateNotificationAccessStatus()
     }
 
     private fun bindViews() {
@@ -73,15 +81,25 @@ class MainActivity : AppCompatActivity() {
         switchCalls = findViewById(R.id.switchCalls)
         switchSms = findViewById(R.id.switchSms)
         switchMedia = findViewById(R.id.switchMedia)
+        switchApps = findViewById(R.id.switchApps)
+        btnNotifAccess = findViewById(R.id.btnNotifAccess)
         btnSave = findViewById(R.id.btnSave)
         btnTestEmail = findViewById(R.id.btnTestEmail)
         btnStartStop = findViewById(R.id.btnStartStop)
         tvStatus = findViewById(R.id.tvStatus)
         tvPermissions = findViewById(R.id.tvPermissions)
+        tvNotifStatus = findViewById(R.id.tvNotifStatus)
+        tvMonitoredApps = findViewById(R.id.tvMonitoredApps)
 
         btnSave.setOnClickListener { saveSettings() }
         btnTestEmail.setOnClickListener { testEmail() }
         btnStartStop.setOnClickListener { toggleService() }
+        btnNotifAccess.setOnClickListener { openNotificationAccessSettings() }
+
+        // Show list of monitored apps
+        val appList = AppNotificationListener.MONITORED_APPS.values
+            .distinct().sorted().joinToString(", ")
+        tvMonitoredApps.text = "Monitored apps: $appList"
     }
 
     private fun loadSettings() {
@@ -93,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         switchCalls.isChecked = prefs.monitorCalls
         switchSms.isChecked = prefs.monitorSms
         switchMedia.isChecked = prefs.monitorMedia
+        switchApps.isChecked = prefs.monitorApps
     }
 
     private fun saveSettings() {
@@ -104,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         prefs.monitorCalls = switchCalls.isChecked
         prefs.monitorSms = switchSms.isChecked
         prefs.monitorMedia = switchMedia.isChecked
+        prefs.monitorApps = switchApps.isChecked
 
         Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
 
@@ -147,11 +167,38 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Configure email settings first", Toast.LENGTH_LONG).show()
                 return
             }
+
+            // Check notification access for app monitoring
+            if (switchApps.isChecked && !isNotificationAccessGranted()) {
+                AlertDialog.Builder(this)
+                    .setTitle("Notification Access Required")
+                    .setMessage(
+                        "To monitor WhatsApp, Facebook, and other app messages, " +
+                        "you need to grant Notification Access.\n\n" +
+                        "Open settings now?"
+                    )
+                    .setPositiveButton("Open Settings") { _, _ ->
+                        openNotificationAccessSettings()
+                    }
+                    .setNegativeButton("Skip (start without apps)") { _, _ ->
+                        switchApps.isChecked = false
+                        prefs.monitorApps = false
+                        startService()
+                    }
+                    .show()
+                return
+            }
+
             saveSettings()
-            MonitorService.start(this)
-            prefs.serviceRunning = true
-            Toast.makeText(this, "Monitoring started", Toast.LENGTH_SHORT).show()
+            startService()
         }
+        updateStatusUi()
+    }
+
+    private fun startService() {
+        MonitorService.start(this)
+        prefs.serviceRunning = true
+        Toast.makeText(this, "Monitoring started", Toast.LENGTH_SHORT).show()
         updateStatusUi()
     }
 
@@ -167,20 +214,55 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ─── Notification Access ─────────────────────────────────────
+
+    private fun isNotificationAccessGranted(): Boolean {
+        val cn = ComponentName(this, AppNotificationListener::class.java)
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        return flat.contains(cn.flattenToString())
+    }
+
+    private fun openNotificationAccessSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        } catch (e: Exception) {
+            // Fallback for some devices
+            try {
+                startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+            } catch (e2: Exception) {
+                Toast.makeText(
+                    this,
+                    "Go to Settings → Apps → Special access → Notification access",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun updateNotificationAccessStatus() {
+        val granted = isNotificationAccessGranted()
+        if (granted) {
+            tvNotifStatus.text = "✅ Notification Access: Granted"
+            tvNotifStatus.setTextColor(ContextCompat.getColor(this, R.color.status_active))
+            btnNotifAccess.text = "✅ Notification Access Granted"
+        } else {
+            tvNotifStatus.text = "❌ Notification Access: Not granted (required for app messages)"
+            tvNotifStatus.setTextColor(ContextCompat.getColor(this, R.color.status_inactive))
+            btnNotifAccess.text = "⚠️ Grant Notification Access"
+        }
+    }
+
     // ─── Permissions ─────────────────────────────────────────────
 
     private fun requestPermissions() {
         val needed = mutableListOf<String>()
 
-        // Call log
         if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.READ_CALL_LOG)
         }
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.READ_PHONE_STATE)
         }
-
-        // SMS
         if (checkSelfPermission(Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.RECEIVE_SMS)
         }
@@ -188,7 +270,6 @@ class MainActivity : AppCompatActivity() {
             needed.add(Manifest.permission.READ_SMS)
         }
 
-        // Media — Android 13+ uses granular permissions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
                 needed.add(Manifest.permission.READ_MEDIA_IMAGES)
@@ -223,7 +304,7 @@ class MainActivity : AppCompatActivity() {
         val statuses = mutableListOf<String>()
 
         val callOk = checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
-        statuses.add(if (callOk) "✅ Call Log" else "❌ Call Log")
+        statuses.add(if (callOk) "✅ Calls" else "❌ Calls")
 
         val smsOk = checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
         statuses.add(if (smsOk) "✅ SMS" else "❌ SMS")
@@ -237,7 +318,7 @@ class MainActivity : AppCompatActivity() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val notifOk = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-            statuses.add(if (notifOk) "✅ Notifications" else "❌ Notifications")
+            statuses.add(if (notifOk) "✅ Notif" else "❌ Notif")
         }
 
         tvPermissions.text = "Permissions: ${statuses.joinToString("  ")}"

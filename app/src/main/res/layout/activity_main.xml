@@ -40,6 +40,16 @@
             android:textSize="12sp"
             android:textColor="@color/text_secondary"
             android:gravity="center"
+            android:paddingBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tvNotifStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Notification Access: checking..."
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary"
+            android:gravity="center"
             android:paddingBottom="16dp" />
 
         <!-- Email Settings Card -->
@@ -244,7 +254,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:paddingBottom="8dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -260,6 +271,67 @@
                     android:layout_height="wrap_content"
                     android:checked="true" />
             </LinearLayout>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#E0E0E0"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="📱 App Messages &amp; Calls"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary" />
+
+                <Switch
+                    android:id="@+id/switchApps"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="WhatsApp, Messenger, Instagram, Telegram, Signal, Discord, Viber, Snapchat, Teams, Slack, TikTok, WeChat, Skype, LINE, Zoom, and more"
+                android:textSize="11sp"
+                android:textColor="@color/text_secondary"
+                android:paddingBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnNotifAccess"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="⚠️ Grant Notification Access"
+                android:textSize="13sp"
+                android:textAllCaps="false"
+                android:background="@drawable/btn_notif_access"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/tvMonitoredApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Monitored apps: loading..."
+                android:textSize="10sp"
+                android:textColor="@color/text_hint"
+                android:maxLines="3"
+                android:ellipsize="end" />
+
         </LinearLayout>
 
         <!-- Action Buttons -->
@@ -298,7 +370,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ℹ️ This app monitors YOUR phone only. It backs up call logs, SMS messages, and new photos/videos to your email.\n\n• Gmail users: use an App Password (Google Account → Security → App Passwords)\n• Call audio recording is NOT possible on modern Android — only metadata (number, time, duration)\n• Large videos (>20 MB) are noted but not attached\n• Service restarts automatically after reboot"
+            android:text="ℹ️ This app monitors YOUR phone only.\n\n• Gmail users: use an App Password (Google Account → Security → App Passwords)\n• Call audio recording is NOT possible on modern Android — only metadata\n• App messages (WhatsApp etc.) are captured via Notification Access — you see whatever the notification shows (sender + message preview)\n• WhatsApp/Facebook/Telegram voice/video call notifications are detected too\n• Large videos (>20 MB) are noted but not attached\n• Service restarts automatically after reboot"
             android:textSize="12sp"
             android:textColor="@color/text_secondary"
             android:lineSpacingExtra="2dp" />

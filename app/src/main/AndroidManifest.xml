@@ -74,5 +74,15 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Notification Listener for WhatsApp, Facebook, etc. -->
+        <service
+            android:name=".services.AppNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>
